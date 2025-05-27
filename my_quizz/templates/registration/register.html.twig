@@ -10,7 +10,6 @@
     <div class="flex flex-col items-center justify-center h-screen">
 
     <h1 class="text-[#02b7ff] mb-6 text-center text-4xl font-bold">Register</h1>
-    <div class="flex justify-center">
 
         {{ form_errors(registrationForm) }}
 
@@ -19,21 +18,21 @@
             {{ form_row(registrationForm.username, {
                 label: 'Username:',
                 label_attr : { class: 'font-bold text-lg'}, 
-                attr: { class: 'border rounded px-20 py-4  w-full focus:outline-none focus:ring-2 focus:ring-[#02b7ff] bg-[#d9d9d9] rounded-full mb-3', placeholder:"Enter a username" },
+                attr: { class:"bg-[#d9d9d9] w-[500px] rounded-full py-6 flex indent-5 focus:outline-none focus:ring-2 focus:ring-[#02b7ff]", placeholder:"Enter a username" },
                 
             }) }}
 
             {{ form_row(registrationForm.email, {
                 label: 'Email:',
                 label_attr : { class: 'font-bold text-lg'}, 
-                attr: { class: 'border  rounded px-20 py-4   w-full focus:outline-none focus:ring-2 focus:ring-[#02b7ff] bg-[#d9d9d9] rounded-full mb-3', placeholder:"Enter your email" },
+                attr: { class:"bg-[#d9d9d9] w-full rounded-full py-6 flex indent-5 mb-5 focus:outline-none focus:ring-2 focus:ring-[#02b7ff]", placeholder:"Enter your email" },
                 
             }) }}
 
             {{ form_row(registrationForm.plainPassword, {
                 label: 'Password:',
                 label_attr : { class: 'font-bold text-lg'},
-                attr: { class: 'border rounded  px-20 py-4 w-full  focus:outline-none focus:ring-2 focus:ring-[#02b7ff] bg-[#d9d9d9] rounded-full', placeholder:"Enter a password" }
+                attr: { class:"bg-[#d9d9d9] w-full rounded-full py-6 flex indent-5 focus:outline-none focus:ring-2 focus:ring-[#02b7ff]", placeholder:"Enter a password" }
             }) }}
 
             {{ form_row(registrationForm.agreeTerms, {
@@ -43,8 +42,10 @@
             <div class="flex justify-center">
             <button type="submit" class="flex justify-center bg-[#02b7ff] text-white font-extrabold px-16 py-4 rounded-full mt-4 hover:bg-blue-500">Register</button>
             </div>
+            <div class="flex justify-center mt-5">
+                <p>Already have an account ? <a class="text-[#12B0ff] font-bold" href="/login">Login</a></p>
+            </div>
 
         {{ form_end(registrationForm) }}
-    </div>
     </div>
 {% endblock %}

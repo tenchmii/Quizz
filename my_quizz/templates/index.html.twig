@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Quiz Categories{% endblock %}
+
+{% block body %}
+    <div>
+    <h1 class="text-3xl text-center mt-5">Categories</h1>
+
+    {% if categories is not empty %}
+        <ul class="grid grid-cols-4 m-3">
+            {% for categorie in categories %}
+                <li class="border p-4 m-2 rounded-lg text-center hover:bg-blue-600 hover:text-white transition-colors cursor-pointer">
+                    <a href="quiz/{{ categorie.id }}">{{ categorie.name }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No categories found.</p>
+    {% endif %}
+    </div>
+{% endblock %}

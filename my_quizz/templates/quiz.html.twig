@@ -3,17 +3,27 @@
 {% block title %}Quiz - {{ category.name }}{% endblock %}
 
 {% block body %}
-    <div>
-    <h1>{{ category.name }} Quiz</h1>
+    <div class="flex flex-col items-center mt-5">
+    <h1 class="text-3xl font-bold mb-5 text-blue-600">{{ category.name }} Quiz</h1>
 
     {% if questions is not empty %}
         <ul>
             {% for question in questions %}
-                <li>{{ question.question }}</li>
+                <label class="font-bold mt-2">{{ question.question }}</label>
+                <ul>
+                    {% for reponse in question.reponses %}
+                        <li>
+                            <input type="radio" name="question_{{ question.id }}" value="{{ reponse.id }}">
+                            {{ reponse.reponse }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                
             {% endfor %}
         </ul>
     {% else %}
         <p>No questions found for {{ category.name|default('this category') }}.</p>
     {% endif %}
+    <button id="submitQuiz" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded">Submit</button>
     </div>
 {% endblock %}

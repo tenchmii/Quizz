@@ -20,7 +20,8 @@ class Reponse
     private ?bool $reponseExpected = null;
 
     #[ORM\ManyToOne(inversedBy: 'reponses')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(name: 'id_question', nullable: false)]
+
     private ?Question $question = null;
 
     public function getId(): ?int

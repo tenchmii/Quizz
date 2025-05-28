@@ -52,7 +52,7 @@ class RegistrationController extends AbstractController
             return $this->redirectToRoute('app_verify_email');
         }
 
-        return $this->render('registration/register.html.twig', [
+        return $this->render('registration/register.html.twig', ['hide_navbar' => true,
             'registrationForm' => $form,
         ]);
     }

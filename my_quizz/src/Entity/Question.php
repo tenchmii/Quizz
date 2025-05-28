@@ -19,7 +19,7 @@ class Question
     private ?string $question = null;
 
     #[ORM\ManyToOne(inversedBy: 'questions')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(name: 'id_categorie', nullable: false)]
     private ?Categorie $categorie = null;
 
     /**

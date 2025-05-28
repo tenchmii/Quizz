@@ -2,6 +2,11 @@
    <h1 class="text-3xl">Quizz</h1>
   <ul class="flex space-x-10">
     <li><a href="/" class="hover:text-blue-900 font-bold">Home</a></li>
+    {% if app.user %}
+    <li><a href="/profile" class="hover:text-blue-900 font-bold">Profile</a></li>
+    <li><a href="/logout" class="hover:text-blue-900 font-bold">Logout</a></li>
+    {% else %}
     <li><a href="/login" class="hover:text-blue-900 font-bold">Login</a></li>
+    {% endif %}
   </ul>
 </nav>

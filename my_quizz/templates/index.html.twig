@@ -9,7 +9,7 @@
     {% if categories is not empty %}
         <ul class="grid grid-cols-4 m-3">
             {% for categorie in categories %}
-                    <a class="border p-4 m-2 rounded-lg text-center hover:bg-blue-600 hover:text-white transition-colors cursor-pointer" href="quiz/{{ categorie.id }}">{{ categorie.name }}</a>
+                    <a class="border p-4 m-2 rounded-lg text-center hover:bg-blue-600 hover:text-white transition-colors cursor-pointer" href="quiz/{{ categorie.id }}/1">{{ categorie.name }}</a>
             {% endfor %}
         </ul>
     {% else %}

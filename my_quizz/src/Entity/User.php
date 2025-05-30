@@ -40,6 +40,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $isVerified = false;
 
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeInterface $lastLogin = null;
+
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeInterface $lastActivity = null;
+
+    #[ORM\Column(type: 'integer')]
+    private int $totalQuizzes = 0;
+
+    #[ORM\Column(type: 'integer')]
+    private int $totalPoints = 0;
+
+    #[ORM\Column(type: 'integer')]
+    private int $totalTimeSpent = 0;
+
+
+
     public function getId(): ?int
     {
         return $this->id;
@@ -134,6 +151,54 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->isVerified = $isVerified;
 
+        return $this;
+    }
+    public function getLastLogin(): ?\DateTimeInterface
+    {
+        return $this->lastLogin;
+    }
+    public function setLastLogin(?\DateTimeInterface $lastLogin)
+    {
+        $this->lastLogin = $lastLogin;
+        return $this;
+    }
+    public function getLastActivity(): ?\DateTimeInterface
+    {
+        return $this->lastActivity;
+    }
+    public function setLastActivity(?\DateTimeInterface $lastActivity)
+    {
+        $this->lastActivity = $lastActivity;
+        return $this;
+    }
+    public function getTotalQuizzes(): int
+    {
+        return $this->totalQuizzes;
+    }
+    public function setTotalQuizzes(int $totalQuizzes) 
+    {
+        $this->totalQuizzes = $totalQuizzes;
+        return $this;
+    }
+    public function getTotalPoints(): int
+    {
+        return $this->totalPoints;
+    }
+
+    public function setTotalPoints(int $totalPoints): static
+    {
+        $this->totalPoints = $totalPoints;
+        return $this;
+    }
+
+    public function getTotalTimeSpent(): int
+    {
+        return $this->totalTimeSpent;
+    }
+
+    public function setTotalTimeSpent(int $totalTimeSpent): static
+    {
+        $this->totalTimeSpent = $totalTimeSpent;
         return $this;
     }
 }

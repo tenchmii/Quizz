@@ -51,10 +51,13 @@ use Symfony\Component\VarDumper\VarDumper;
 public function show(
     CategorieRepository $categorieRepository,
     QuestionRepository $questionRepository,
+    ReponseRepository $reponseRepository,
     Request $request,
     int $category,
     int $numero
 ): Response {
+    $session = $request->getSession();
+
     $categoryEntity = $categorieRepository->find($category);
 
     if (!$categoryEntity) {
@@ -64,13 +67,33 @@ public function show(
     $questions = $questionRepository->findBy(['categorie' => $categoryEntity]);
 
     if (!isset($questions[$numero - 1])) {
-        return $this->redirectToRoute('quiz_end');
+        // derniere question
+        $answers = $session->get('quiz_answers', []);
+        $score = 0;
+
+        foreach ($answers as $reponseId) {
+            $reponse = $reponseRepository->find($reponseId);
+            if ($reponse && $reponse->isReponseExpected()) {
+                $score++;
+            }
+            // var_dump($score);
+        }
+
+        $session->remove('quiz_answers');
+        return $this->render('quizz/end.html.twig', [
+            'score' => $score,
+            'total' => count($questions),
+        ]);
+        
     }
 
     $question = $questions[$numero - 1];
 
     if ($request->isMethod('POST')) {
         $selectedAnswer = $request->request->get('answer');
+        $answers = $session->get('quiz_answers', []);
+        $answers[$question->getId()] = $selectedAnswer;
+        $session->set('quiz_answers', $answers);
 
         return $this->redirectToRoute('quiz_question', [
             'category' => $category,
@@ -82,6 +105,7 @@ public function show(
         'question' => $question,
         'numero' => $numero,
         'category' => $categoryEntity,
+        'total' => count($questions),
     ]);
 }
 

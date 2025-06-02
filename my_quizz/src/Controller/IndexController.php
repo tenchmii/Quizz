@@ -25,29 +25,6 @@ use Symfony\Component\VarDumper\VarDumper;
             'categories' => $categories,
         ]);
     }
-    // #[Route('/quiz/{id}', name: 'quiz')]
-    // public function showQuiz($id, 
-    //     CategorieRepository $categorieRepository,
-    //     QuestionRepository $questionRepository,
-    //     ReponseRepository $reponseRepository ): Response {
-    //     $category = $categorieRepository->find($id);
-    //     if (!$category) {
-    //         throw $this->createNotFoundException('The category does not exist');
-    //     }
-    //     $questions = $questionRepository->findBy(['categorie' => $category]);
-    //     if (!$questions) {
-    //         throw $this->createNotFoundException('No questions found for this category');
-    //     }
-    //     $reponse = $reponseRepository->findBy(['question' => $questions]);
-    //     if (!$reponse) {
-    //         throw $this->createNotFoundException('No responses found for these questions');
-    //     }
-    //     return $this->render('quiz.html.twig', [
-    //         'category' => $category,
-    //         'questions' => $questions,
-    //         'reponses' => $reponse,
-    //     ]);
-    //     }
 
 #[Route('/quiz/{category}/{numero}', name: 'quiz_question')]
 public function show(
@@ -82,7 +59,6 @@ public function show(
             // var_dump($score);
         }
 
-        // Update user statistics if a user is logged in
         $currentUser = $this->getUser();
         if ($currentUser instanceof User) {
             $currentUser->setTotalQuizzes($currentUser->getTotalQuizzes() + 1);
@@ -92,6 +68,19 @@ public function show(
             $entityManager->persist($currentUser);
             $entityManager->flush();
         }
+
+
+        $quizz_attempts = $session->get('quizz_attempts', []);
+        $quizz_attempts[] = [
+            'categoryName' => $categoryEntity->getName(),
+            'score' => $score,
+            'totalQuestions' => count($questions),
+        ];
+ 
+        if (count($quizz_attempts) > 5) {
+            $quizz_attempts = array_slice($quizz_attempts, -5);
+        }
+        $session->set('quizz_attempts', $quizz_attempts);
 
 
         $session->remove('quiz_answers');

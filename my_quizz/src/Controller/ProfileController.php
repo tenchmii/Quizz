@@ -10,17 +10,18 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ProfileController extends AbstractController
 {
     #[Route('/profile', name: 'app_profile')]
-    public function profile(UserRepository $userRepository, EntityManagerInterface $entityManager): Response
+    public function profile(UserRepository $userRepository, EntityManagerInterface $entityManager, Request  $request): Response
     {
         /** @var \App\Entity\User|null $user */
         $user = $this->getUser();
 
-        // Ensure we have an instance of our User entity
+
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException('User not authenticated or not an instance of App\Entity\User.');
         }
@@ -28,10 +29,18 @@ final class ProfileController extends AbstractController
 
         $entityManager->flush(); 
 
+        $session = $request->getSession();
+        $quizz_attempts = $session->get("quizz_attempts", []);
+
+
+
         return $this->render('profile/index.html.twig', [
             'controller_name' => 'ProfileController',
             'user' => $user,
+            'quizz_attempts' => $quizz_attempts,
+
         ]);
+
     }
 
     #[Route('/profile/edit', name: 'app_profile_edit')]

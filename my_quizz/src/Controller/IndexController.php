@@ -6,6 +6,8 @@ namespace App\Controller;
 use App\Repository\CategorieRepository;
 use App\Repository\QuestionRepository;
 use App\Repository\ReponseRepository;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -53,6 +55,7 @@ public function show(
     QuestionRepository $questionRepository,
     ReponseRepository $reponseRepository,
     Request $request,
+    EntityManagerInterface $entityManager,
     int $category,
     int $numero
 ): Response {
@@ -78,6 +81,18 @@ public function show(
             }
             // var_dump($score);
         }
+
+        // Update user statistics if a user is logged in
+        $currentUser = $this->getUser();
+        if ($currentUser instanceof User) {
+            $currentUser->setTotalQuizzes($currentUser->getTotalQuizzes() + 1);
+            $currentUser->setTotalPoints($currentUser->getTotalPoints() + $score);
+            $currentUser->setTotalTimeSpent($currentUser->getTotalTimeSpent() + 5);
+        
+            $entityManager->persist($currentUser);
+            $entityManager->flush();
+        }
+
 
         $session->remove('quiz_answers');
         return $this->render('quizz/end.html.twig', [

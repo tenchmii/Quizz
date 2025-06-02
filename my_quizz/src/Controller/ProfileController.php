@@ -15,15 +15,18 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ProfileController extends AbstractController
 {
     #[Route('/profile', name: 'app_profile')]
-    public function profile(UserRepository $userRepository): Response
+    public function profile(UserRepository $userRepository, EntityManagerInterface $entityManager): Response
     {
-        $user = $userRepository->find($this->getUser()->getId());
+        /** @var \App\Entity\User|null $user */
+        $user = $this->getUser();
 
-            $user->setLastActivity(new \DateTime());
-            $user->setTotalQuizzes($user->getTotalQuizzes() + 1);
-            $user->setTotalPoints($user->getTotalPoints() + 10);
-            $user->setTotalTimeSpent($user->getTotalTimeSpent() + 5);
-            $user->setLastLogin(new \DateTime());
+        // Ensure we have an instance of our User entity
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('User not authenticated or not an instance of App\Entity\User.');
+        }
+        $user->setLastActivity(new \DateTime());
+
+        $entityManager->flush(); 
 
         return $this->render('profile/index.html.twig', [
             'controller_name' => 'ProfileController',
@@ -38,6 +41,10 @@ final class ProfileController extends AbstractController
         UserPasswordHasherInterface $passwordHasher
     ): Response {
         $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('User not authenticated or not an instance of App\Entity\User.');
+        }
 
         $form = $this->createForm(ProfileEditForm::class, $user);
         $form->handleRequest($request);

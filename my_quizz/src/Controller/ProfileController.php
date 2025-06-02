@@ -19,11 +19,11 @@ final class ProfileController extends AbstractController
     {
         $user = $userRepository->find($this->getUser()->getId());
 
-            // $user->setLastActivity(new \DateTime());
-            // $user->setTotalQuizzes($user->getTotalQuizzes() + 1);
-            // $user->setTotalPoints($user->getTotalPoints() + 10);
-            // $user->setTotalTimeSpent($user->getTotalTimeSpent() + 5);
-            // $user->setLastLogin(new \DateTime());
+            $user->setLastActivity(new \DateTime());
+            $user->setTotalQuizzes($user->getTotalQuizzes() + 1);
+            $user->setTotalPoints($user->getTotalPoints() + 10);
+            $user->setTotalTimeSpent($user->getTotalTimeSpent() + 5);
+            $user->setLastLogin(new \DateTime());
 
         return $this->render('profile/index.html.twig', [
             'controller_name' => 'ProfileController',

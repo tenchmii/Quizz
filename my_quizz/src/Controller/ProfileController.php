@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\ProfileEditForm;
 use App\Repository\UserRepository;
+use App\Repository\QuizAttemptRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ProfileController extends AbstractController
 {
     #[Route('/profile', name: 'app_profile')]
-    public function profile(UserRepository $userRepository, EntityManagerInterface $entityManager, Request  $request): Response
+    public function profile(UserRepository $userRepository, EntityManagerInterface $entityManager, Request  $request, QuizAttemptRepository $quizAttemptRepository): Response
     {
         /** @var \App\Entity\User|null $user */
         $user = $this->getUser();
@@ -29,20 +30,21 @@ final class ProfileController extends AbstractController
 
         $entityManager->flush(); 
 
-        $session = $request->getSession();
-        $quizz_attempts = $session->get("quizz_attempts", []);
-
-
+        $attempts = $quizAttemptRepository->findBy(
+            ['user' => $user],
+                ['attemptedAt' => 'DESC'] 
+        );
+        
 
         return $this->render('profile/index.html.twig', [
             'controller_name' => 'ProfileController',
             'user' => $user,
-            'quizz_attempts' => $quizz_attempts,
+            'attempts' => $attempts
 
         ]);
 
     }
-
+    
     #[Route('/profile/edit', name: 'app_profile_edit')]
     public function edit(
         Request $request,

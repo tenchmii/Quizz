@@ -7,6 +7,7 @@ use App\Repository\CategorieRepository;
 use App\Repository\QuestionRepository;
 use App\Repository\ReponseRepository;
 use App\Entity\User;
+use App\Entity\QuizAttempt;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -64,7 +65,14 @@ public function show(
             $currentUser->setTotalQuizzes($currentUser->getTotalQuizzes() + 1);
             $currentUser->setTotalPoints($currentUser->getTotalPoints() + $score);
             $currentUser->setTotalTimeSpent($currentUser->getTotalTimeSpent() + 5);
+
+            $attempt = new QuizAttempt();
+            $attempt->setUser($currentUser);
+            $attempt->setCategorie($categoryEntity);
+            $attempt->setScore($score);
+            $attempt->setAttemptedAt(new \DateTime());
         
+            $entityManager->persist($attempt);
             $entityManager->persist($currentUser);
             $entityManager->flush();
         }

@@ -4,6 +4,9 @@
     <li><a href="/" class="hover:text-blue-900 font-bold">Home</a></li>
     {% if app.user %}
     <li><a href="/profile" class="hover:text-blue-900 font-bold">Profile</a></li>
+    {%if is_granted('ROLE_ADMIN') %}
+      <li><a class="hover:text-blue-900 font-bold" href="{{ path('admin_index') }}">Admistration</a></li>
+    {% endif %}
     <li><a href="/logout" class="hover:text-blue-900 font-bold">Logout</a></li>
     {% else %}
     <li><a href="/historic" class="hover:text-blue-900 font-bold">Historic</a></li>

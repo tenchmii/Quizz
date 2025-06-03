@@ -10,9 +10,7 @@
         <form method="POST" class="w-full max-w-xl bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
             <div class="mb-6">
                 <p class="text-2xl font-bold text-center text-gray-800 mb-10">{{ question.question }}</p>
-                                    <p>{{ numero }}  / {{ total }}<p/>
-
-
+                    <p>{{ numero }}  / {{ total }}<p/>
                 {% for reponse in question.reponses %}
                     <div class="mb-4">
                         <label class="inline-flex items-center text-lg font-medium text-gray-700">
@@ -26,7 +24,7 @@
 
             <div class="flex justify-center">
                 <button type="submit" class="bg-blue-500 text-white font-bold py-3 px-10 rounded-full hover:bg-blue-700 transition duration-200">
-                    Suivant
+                    {{ numero == total ? 'Voir les résultats' : 'Suivant' }}
                 </button>
             </div>
         </form>

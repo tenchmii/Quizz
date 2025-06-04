@@ -28,6 +28,17 @@ class AdminController extends AbstractController
         ]);
     }
 
+    #[Route('/stats', name: 'stats')]
+    public function statsUsers(UserRepository $userRepository): Response
+    {
+        $users = $userRepository->findAll();
+
+        return $this->render('admin/stats.html.twig', [
+            'users' => $users,
+            'hide_navbar' => true
+        ]);
+    }
+
     #[Route('/quizz', name: 'quizz')]
     public function listQUizz(CategorieRepository $categorieRepository): Response
     {

@@ -26,7 +26,7 @@ final class ProfileController extends AbstractController
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException('User not authenticated or not an instance of App\Entity\User.');
         }
-        $user->setLastActivity(new \DateTime());
+        $user->setLastActivity(lastActivity: new \DateTime());
 
         $entityManager->flush(); 
 

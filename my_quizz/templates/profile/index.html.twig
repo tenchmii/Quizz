@@ -15,16 +15,7 @@
         </a>
         
     </div>
-    <div class="activity bg-gray-200 mt-10 w-1/3 p-5 rounded-xl">
-        <h1 class="text-3xl font-bold mb-5 text-blue-600 text-center">User Activity</h1>
-
-        <p><strong>Last Activity:</strong> {{ user.lastActivity ? user.lastActivity|date('Y-m-d H:i') : 'N/A' }}</p>
-        <p><strong>Last Login:</strong> {{ user.lastLogin ? user.lastLogin|date('Y-m-d H:i') : 'N/A' }}</p>
-        <p><strong>Total Quizzes:</strong> {{ user.totalQuizzes }}</p>
-        <p><strong>Total Points:</strong> {{ user.totalPoints }}</p>
-        <p><strong>Total Time Spent:</strong> {{ user.totalTimeSpent }} minutes</p>
-
-    </div>
+    
        <div class="bg-gray-200 mt-10 w-1/3 p-5 rounded-xl mb-10">
         <h1 class="text-3xl font-bold mb-5 text-blue-600 text-center">Quiz History</h1>
         {% if attempts is not empty %}

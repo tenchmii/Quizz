@@ -43,6 +43,7 @@ class AdminController extends AbstractController
             'hide_navbar' => true
         ]);
     }
+
     #[Route('/stats_quizz', name: 'stats_quiz')]
     public function statsQuizz(
         CategorieRepository $categorieRepository,
@@ -137,14 +138,19 @@ class AdminController extends AbstractController
     }
 
     #[Route('/users/{id}/delete', name: 'delete', methods: ['POST'])]
-    public function suppressionProfil(EntityManagerInterface $em, User $user): Response
+    public function deleteProfil(EntityManagerInterface $em, User $user): Response
     {
-        // $userToDelete = $this->getUser();
-        // $this->container->get('security.token_storage')->setToken(null);
-
         $em->remove($user);
         $em->flush();
 
         return $this->redirectToRoute('admin_users');
+    }
+
+    #[Route('/quizz/{id}/delete', name: 'delete_quizz', methods: ['POST'])]
+    public function deleteQuizz(EntityManagerInterface $em, CategorieRepository $categorieRepository): Response
+    {
+        $em->remove($categorieRepository);
+        $em->flush();
+        return $this->redirectToRoute('admin_quizz');
     }
 }

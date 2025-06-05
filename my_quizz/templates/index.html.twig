@@ -17,9 +17,11 @@
         {% endif %}
     </div>
 
+    {% if app.user %}
     <div class="fixed bottom-10 right-10 flex flex-col items-center space-y-2">
         <a class="bg-blue-600 text-3xl text-white rounded-full w-16 h-16 shadow-lg hover:bg-blue-700 transition-colors flex items-center justify-center" href="/create/quiz">+</a>
         <p class="text-gray-600 font-semibold">New Quiz</p>
     </div>
+    {% endif %}
 
 {% endblock %}

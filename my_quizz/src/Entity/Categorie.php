@@ -18,6 +18,9 @@ class Categorie
     #[ORM\Column(length: 100)]
     private ?string $name = null;
 
+    #[ORM\Column(type: 'integer')]
+    private ?int $numberQuestion = null;
+
     /**
      * @var Collection<int, Question>
      */
@@ -75,4 +78,16 @@ class Categorie
 
         return $this;
     }
+
+    public function getNumberQuestion(): ?int
+    {
+        return $this->numberQuestion;
+    }
+
+    public function setNumberQuestion(int $count): self
+    {
+        $this->numberQuestion = $count;
+        return $this;
+    }
+
 }

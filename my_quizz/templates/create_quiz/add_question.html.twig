@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create question{% endblock %}
+
+{% block body %}
+
+
+<h1>Ajouter une question à "{{ quiz.name }}"</h1>
+
+<form method="POST">
+    <div>
+        <label>Question :</label>
+        <input type="text" name="question_label" required class="border">
+    </div>
+
+    <div>
+        <p class="font-semibold mb-2">Réponses :</p>
+        {% for i in 0..2 %}
+            <div>
+                <input type="text" name="responses[{{ i }}][label]" placeholder="Réponse {{ i + 1 }}" required>
+                <label>
+                    <input type="checkbox" name="responses[{{ i }}][is_correct]"> Correcte
+                </label>
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="submit">
+        Ajouter la question
+    </button>
+</form>
+{% endblock %}

@@ -2,10 +2,13 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Repository\CategorieRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/admin', name: 'admin_')]
@@ -48,5 +51,28 @@ class AdminController extends AbstractController
             'categories' => $categories,
             'hide_navbar' => true
         ]);
+    }
+
+    #[Route('/users/{id}/toggle', name: 'toggle', methods: ['POST'])]
+    public function toggleAdminRole(User $user, EntityManagerInterface $em, Request $request): Response
+    {
+        $isAdmin = $request->request->get('is_admin');
+
+        if ($isAdmin !== null) 
+        {
+            if (in_array('ROLE_ADMIN', $user->getRoles())) 
+            {
+                $user->setRoles(['ROLE_USER']);
+            } 
+            else 
+            {
+                $user->setRoles(['ROLE_USER', 'ROLE_ADMIN']);
+            }
+
+            $em->persist($user);
+            $em->flush();
+        }
+
+        return $this->redirectToRoute('admin_users');
     }
 }

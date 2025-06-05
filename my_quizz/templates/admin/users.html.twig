@@ -26,10 +26,24 @@
                             <td class="py-2 px-4">{{ user.username }}</td>
                             <td class="py-2 px-4">{{ user.email }}</td>
                             <td class="py-2 px-4">
-                                {{ user.roles|join(', ') }}
+
+                            {% if app.user.id != user.id %}        
+                            <form method="post" action="{{ path('admin_toggle', {id: user.id}) }}">
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input 
+                                        type="checkbox" 
+                                        name="is_admin"
+                                        onchange="this.form.submit()"
+                                        class="sr-only peer"
+                                        {% if 'ROLE_ADMIN' in user.roles %} checked {% endif %}
+                                    >
+                                    <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </form>
+                            {% endif %}
                             </td>
                             <td class="py-2 px-4">
-                                <button type="submit" class="bg-red-500 text-white font-bold py-2 px-6 rounded-2xl hover:bg-red-700 transition duration-200">Delete</button>
+                                <button type="submit" class="bg-red-500 text-white font-bold py-2 px-4 rounded-2xl hover:bg-red-700 transition duration-200">Delete</button>
                             </td>
                         </tr>
                     {% else %}

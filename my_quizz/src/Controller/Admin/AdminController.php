@@ -27,6 +27,7 @@ class AdminController extends AbstractController
 
         return $this->render('admin/users.html.twig', [
             'users' => $users,
+            // dd($users),
             'hide_navbar' => true
         ]);
     }
@@ -72,6 +73,41 @@ class AdminController extends AbstractController
             $em->persist($user);
             $em->flush();
         }
+
+        return $this->redirectToRoute('admin_users');
+    }
+
+    #[Route('/users/{id}/verify', name: 'verified_toggle', methods: ['POST'])]
+    public function toggleIsVerified(User $user, EntityManagerInterface $em, Request $request): Response
+    {
+        // $isVerified = $request->request->get('is_verified');
+
+        // if ($isVerified !== null) 
+        // {
+            if ($user->isVerified() == false)
+            {
+                $user->setIsVerified(true);
+            } 
+            else 
+            {
+                $user->setIsVerified(false);
+            }
+
+            $em->persist($user);
+            $em->flush();
+        // }
+
+        return $this->redirectToRoute('admin_users');
+    }
+
+    #[Route('/users/{id}/delete', name: 'delete', methods: ['POST'])]
+    public function suppressionProfil(EntityManagerInterface $em, User $user): Response
+    {
+        // $userToDelete = $this->getUser();
+        // $this->container->get('security.token_storage')->setToken(null);
+
+        $em->remove($user);
+        $em->flush();
 
         return $this->redirectToRoute('admin_users');
     }

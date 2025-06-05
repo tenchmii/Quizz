@@ -44,6 +44,8 @@ final class ProfileController extends AbstractController
                 ['attemptedAt' => 'DESC'] 
         );
         
+        $attempts = array_slice($attempts, 0, 5); 
+
 
         return $this->render('profile/index.html.twig', [
             'controller_name' => 'ProfileController',

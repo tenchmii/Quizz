@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Repository\QuizAttemptRepository;
 use App\Repository\UserRepository;
 use App\Repository\CategorieRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,19 +33,58 @@ class AdminController extends AbstractController
         ]);
     }
 
-    #[Route('/stats', name: 'stats')]
+    #[Route('/stats_users', name: 'stats_user')]
     public function statsUsers(UserRepository $userRepository): Response
     {
         $users = $userRepository->findAll();
 
-        return $this->render('admin/stats.html.twig', [
+        return $this->render('admin/stats_user.html.twig', [
             'users' => $users,
             'hide_navbar' => true
         ]);
     }
+    #[Route('/stats_quizz', name: 'stats_quiz')]
+    public function statsQuizz(
+        CategorieRepository $categorieRepository,
+        QuizAttemptRepository $quizAttemptRepository
+    ): Response {
+        $categories = $categorieRepository->findAll();
+        $categoryStats = [];
+
+        foreach ($categories as $category) {
+            $questions = $category->getQuestions();
+            $totalQuestionsInCategory = count($questions);
+            $attempts = $quizAttemptRepository->findBy(['categorie' => $category]);
+            $totalAttempts = count($attempts);
+
+            $totalScore = 0;
+            $maxPossibleScore = $totalQuestionsInCategory * $totalAttempts;
+
+            foreach ($attempts as $attempt) {
+            $totalScore += $attempt->getScore();
+            }
+
+            $successRate = $maxPossibleScore > 0 ? ($totalScore / $maxPossibleScore) * 100 : 0;
+
+            $categoryStats[$category->getId()] = [
+                'name' => $category->getName(),
+                'numberOfQuestions' => $totalQuestionsInCategory,
+                'totalAttempts' => $totalAttempts,
+                'successRate' => round($successRate, 2),
+            ];
+        }
+
+        return $this->render('admin/stats_quizz.html.twig', [
+        'categories' => $categories,
+        'hide_navbar' => true,
+        'categoryStats' => $categoryStats
+    ]);
+}
+
+
 
     #[Route('/quizz', name: 'quizz')]
-    public function listQUizz(CategorieRepository $categorieRepository): Response
+    public function listQuizz(CategorieRepository $categorieRepository): Response
     {
         $categories = $categorieRepository->findAll();
         return $this->render('admin/quizz.html.twig', [
@@ -59,14 +99,10 @@ class AdminController extends AbstractController
     {
         $isAdmin = $request->request->get('is_admin');
 
-        if ($isAdmin !== null) 
-        {
-            if (in_array('ROLE_ADMIN', $user->getRoles())) 
-            {
+        if ($isAdmin !== null) {
+            if (in_array('ROLE_ADMIN', $user->getRoles())) {
                 $user->setRoles(['ROLE_USER']);
-            } 
-            else 
-            {
+            } else {
                 $user->setRoles(['ROLE_USER', 'ROLE_ADMIN']);
             }
 

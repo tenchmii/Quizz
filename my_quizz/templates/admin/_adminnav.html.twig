@@ -24,9 +24,13 @@
 
     <div class="">
         <h3 class="text-lg font-semibold text-gray-600 mb-4 uppercase tracking-wide">Statistiques</h3>
-        <ul>
+        <ul class="space-y-2">
             <li>
-                <a href="{{ path('admin_stats') }}" class="block text-blue-600 hover:text-blue-800 font-medium transition">Voir les Statistiques</a>
+                <a href="{{ path('admin_stats_user') }}" class="block text-blue-600 hover:text-blue-800 font-medium transition">Statistiques des utilisateurs</a>
+            </li>
+            <li>
+
+                <a href="{{ path('admin_stats_quiz') }}" class="block text-blue-600 hover:text-blue-800 font-medium transition">Statistiques des quizz</a>
             </li>
         </ul>
     </div>

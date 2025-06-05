@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+{% block title %}Liste des utilisateurs{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gray-100 flex">
+    {% include 'admin/_adminnav.html.twig' %}
+
+    <main class="flex-1 p-10">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Statistiques des utilisateurs</h1>
+
+        <div class="bg-white shadow-md rounded-lg p-6">
+            <table class="min-w-full table-auto border border-gray-200">
+                <thead>
+                    <tr class="bg-gray-100 text-left text-gray-600 text-sm">
+                        <th class="py-3 uppercase px-4">Id</th>
+                        <th class="py-3 uppercase px-4">Quiz name</th>
+                        <th class="py-3 uppercase px-4">Total Questions</th>
+                        <th class="py-3 uppercase px-4">Success Rate</th>
+                        <th class="py-3 uppercase px-4">Total Attempts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for categorie in categories %}
+                        <tr class="border-t text-gray-700 hover:bg-gray-50">
+                            <td class="py-2 px-4">{{ categorie.id }}</td>
+                            <td class="py-2 px-4">{{ categorie.name }}</td>
+                            <td class="py-2 px-4">{{ categoryStats[categorie.id].numberOfQuestions}}</td>
+                              <td class="py-2 px-4">{{categoryStats[categorie.id].successRate}}%</td>
+                              <td class="py-2 px-4">{{categoryStats[categorie.id].totalAttempts}}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="py-4 px-4 text-center text-gray-500">
+                                Aucun utilisateur trouvé.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

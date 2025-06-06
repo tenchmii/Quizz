@@ -23,7 +23,7 @@
                             <td class="py-2 px-4">{{ categorie.id }}</td>
                             <td class="py-2 px-4">{{ categorie.name }}</td>
                             <td class="py-2 px-4">
-                            <div class="flex">
+                            <div class="flex gap-2">
                                 <button type="submit" class="bg-blue-500 text-white font-bold py-1 px-4 rounded-2xl hover:bg-blue-700 transition duration-200">Edit</button> 
                                 <form method="post" action="{{ path('admin_delete_quizz', {id: categorie.id}) }}">
                                     <label class="inline-flex items-center cursor-pointer">

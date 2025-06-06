@@ -11,6 +11,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\UX\Chartjs\Builder\ChartBuilderInterface;
+use Symfony\UX\Chartjs\Model\Chart;
 
 #[Route('/admin', name: 'admin_')]
 class AdminController extends AbstractController
@@ -43,46 +45,143 @@ class AdminController extends AbstractController
             'hide_navbar' => true
         ]);
     }
-    #[Route('/stats_quizz', name: 'stats_quiz')]
+
+        #[Route('/stats_quizz', name: 'stats_quiz')]
     public function statsQuizz(
+        Request $request,
         CategorieRepository $categorieRepository,
-        QuizAttemptRepository $quizAttemptRepository
+        QuizAttemptRepository $quizAttemptRepository,
+        ChartBuilderInterface $chartBuilder
     ): Response {
         $categories = $categorieRepository->findAll();
         $categoryStats = [];
 
-        foreach ($categories as $category) {
-            $questions = $category->getQuestions();
-            $totalQuestionsInCategory = count($questions);
-            $attempts = $quizAttemptRepository->findBy(['categorie' => $category]);
-            $totalAttempts = count($attempts);
+        $allAttempts = $quizAttemptRepository->findAll();
 
-            $totalScore = 0;
-            $maxPossibleScore = $totalQuestionsInCategory * $totalAttempts;
+        $categoryData = [];
 
-            foreach ($attempts as $attempt) {
-            $totalScore += $attempt->getScore();
+        foreach ($allAttempts as $attempt) {
+            $category = $attempt->getCategorie();
+            if (!$category) continue;
+
+            $catId = $category->getId();
+
+            if (!isset($categoryData[$catId])) {
+            $categoryData[$catId] = [
+                'category' => $category,
+                'totalAttempts' => 0,
+                'totalScore' => 0,
+                ];
             }
 
+            $categoryData[$catId]['totalAttempts']++;
+            $categoryData[$catId]['totalScore'] += $attempt->getScore();
+        }
+
+        foreach ($categories as $category) {
+            $catId = $category->getId();
+            $totalQuestions = count($category->getQuestions());
+            $attempts = $categoryData[$catId]['totalAttempts'] ?? 0;
+            $totalScore = $categoryData[$catId]['totalScore'] ?? 0;
+            $maxPossibleScore = $totalQuestions * $attempts;
             $successRate = $maxPossibleScore > 0 ? ($totalScore / $maxPossibleScore) * 100 : 0;
 
-            $categoryStats[$category->getId()] = [
+            $categoryStats[$catId] = [
                 'name' => $category->getName(),
-                'numberOfQuestions' => $totalQuestionsInCategory,
-                'totalAttempts' => $totalAttempts,
+                'numberOfQuestions' => $totalQuestions,
+                'totalAttempts' => $attempts,
                 'successRate' => round($successRate, 2),
             ];
         }
 
+        $period = $request->query->get('period', 'month');
+
+        $dayData = array_fill(0, 24, 0);
+        $weekData = array_fill(0, 7, 0);
+        $monthData = array_fill(1, 12, 0);
+        $yearData = [2023=> 0, 2022=> 0, 2021=> 0, 2024=>0];
+
+        foreach ($allAttempts as $attempt) {
+            $date = $attempt->getAttemptedAt();
+            if (!$date) continue;
+
+            $dayData[(int)$date->format('G')]++;
+            $weekData[(int)$date->format('N') - 1]++;
+            $monthData[(int)$date->format('n')]++;
+            $year = $date->format('Y');
+            $yearData[$year] = ($yearData[$year] ?? 0) + 1;
+        }
+
+        $chartTimeLabels = [];
+        $chartTimeData = [];
+        $chartDatasetLabel = '';
+
+        switch ($period) {
+            case 'day':
+                $chartTimeLabels = array_map(fn($h) => sprintf('%02d:00', $h), range(0, 23));
+                $chartTimeData = $dayData;
+                $chartDatasetLabel = 'Total Attempts by Hour (All Time)';
+                break;
+
+            case 'week':
+                $chartTimeLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                $chartTimeData = $weekData;
+                $chartDatasetLabel = 'Total Attempts by Day of Week (All Time)';
+                break;
+
+            case 'month':
+                $chartTimeLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                $chartTimeData = array_values($monthData);
+                $chartDatasetLabel = 'Total Attempts by Month (All Years)';
+                break;
+
+            case 'year':
+                if (!empty($yearData)) {
+                    ksort($yearData);
+                    $chartTimeLabels = array_keys($yearData);
+                    $chartTimeData = array_values($yearData);
+                } else {
+                    $chartTimeLabels = ['No Data'];
+                    $chartTimeData = [0];
+                }
+                $chartDatasetLabel = 'Total Attempts by Year';
+                break;
+
+            default:
+                $chartTimeLabels = ['Select a period'];
+                $chartTimeData = [0];
+                $chartDatasetLabel = 'No Period Selected';
+            }
+
+        $chart = $chartBuilder->createChart(Chart::TYPE_BAR);
+        $chart->setData([
+            'labels' => $chartTimeLabels,
+            'datasets' => [
+                [
+                    'label' => $chartDatasetLabel,
+                    'backgroundColor' => 'oklch(54.6% 0.245 262.881)',
+                    'borderColor' => 'oklch(54.6% 0.245 262.881)',
+                    'data' => $chartTimeData,
+                ],
+            ],
+        ]);
+        $chart->setOptions([
+            'scales' => [
+                'y' => [
+                    'beginAtZero' => true,
+                    'ticks' => ['precision' => 0],
+                ],
+            ],
+        ]);
+
         return $this->render('admin/stats_quizz.html.twig', [
-        'categories' => $categories,
-        'hide_navbar' => true,
-        'categoryStats' => $categoryStats
-    ]);
-}
-
-
-
+            'categories' => $categories,
+            'hide_navbar' => true,
+            'categoryStats' => $categoryStats,
+            'chart' => $chart,
+            'currentPeriod' => $period,
+        ]);
+    }
     #[Route('/quizz', name: 'quizz')]
     public function listQuizz(CategorieRepository $categorieRepository): Response
     {
@@ -116,10 +215,6 @@ class AdminController extends AbstractController
     #[Route('/users/{id}/verify', name: 'verified_toggle', methods: ['POST'])]
     public function toggleIsVerified(User $user, EntityManagerInterface $em, Request $request): Response
     {
-        // $isVerified = $request->request->get('is_verified');
-
-        // if ($isVerified !== null) 
-        // {
             if ($user->isVerified() == false)
             {
                 $user->setIsVerified(true);

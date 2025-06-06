@@ -8,8 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use App\Repository\CategorieRepository;
-use App\Repository\QuestionRepositoryRepository;
-use App\Repository\ReponseRepositoryRepository;
+use App\Repository\QuestionRepository;
 use App\Entity\Categorie;
 use App\Entity\Question;
 use App\Entity\Reponse;
@@ -45,11 +44,23 @@ public function createQuiz(Request $request, EntityManagerInterface $entityManag
 public function createQuestions(int $id, CategorieRepository $categorieRepository, Request $request, EntityManagerInterface $entityManager): Response
 {
     $categorie = $categorieRepository->find($id);
-    // dd($quiz);
 
     if (!$categorie) {
         throw $this->createNotFoundException("Quiz introuvable.");
     }
+
+    $totalQuestionsPlanned = $categorie->getNumberQuestion();
+
+    $questionsAlreadyAdded = $categorie->getQuestions()->count();
+    $currentQuestionNumber = $questionsAlreadyAdded + 1;
+    $moreToGo = $totalQuestionsPlanned - $currentQuestionNumber;
+
+
+    if ($currentQuestionNumber > $totalQuestionsPlanned && $totalQuestionsPlanned > 0) {
+        $this->addFlash('success', 'All questions for the quiz "' . $categorie->getName() . '" have been added!');
+        return $this->redirectToRoute('admin_quizz'); 
+    }
+
     if ($request->isMethod('POST')) {
         $question = $request->request->get('question_name');
         $responsesArray = $request->request->all('responses'); 
@@ -69,13 +80,17 @@ public function createQuestions(int $id, CategorieRepository $categorieRepositor
         }
     
         $entityManager->flush();
+ 
+        return $this->redirectToRoute('quiz_add_question', ['id' => $id]);
     }
     
 
     return $this->render('create_quiz/add_question.html.twig', [
-        'quiz' => $categorie
+        'quiz' => $categorie,
+        'totalQuestionsPlanned' => $totalQuestionsPlanned,
+        'currentQuestionNumber' => $currentQuestionNumber,
+        'moreToGo' => $moreToGo
     ]);
 }
 
 }
-

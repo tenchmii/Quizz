@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Entity\Categorie;
 use App\Repository\QuizAttemptRepository;
 use App\Repository\UserRepository;
 use App\Repository\CategorieRepository;
@@ -147,9 +148,9 @@ class AdminController extends AbstractController
     }
 
     #[Route('/quizz/{id}/delete', name: 'delete_quizz', methods: ['POST'])]
-    public function deleteQuizz(EntityManagerInterface $em, CategorieRepository $categorieRepository): Response
+    public function deleteQuizz(EntityManagerInterface $em, Categorie $categorie): Response
     {
-        $em->remove($categorieRepository);
+        $em->remove($categorie);
         $em->flush();
         return $this->redirectToRoute('admin_quizz');
     }

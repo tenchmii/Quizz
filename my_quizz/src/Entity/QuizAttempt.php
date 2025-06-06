@@ -17,6 +17,7 @@ class QuizAttempt
     private ?User $user = null;
 
     #[ORM\ManyToOne(targetEntity: Categorie::class)]
+    #[ORM\JoinColumn(name: 'categorie_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private ?Categorie $categorie = null;
 
     #[ORM\Column(type: 'integer')]

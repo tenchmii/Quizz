@@ -86,6 +86,16 @@
                     {% endfor %}
                 </tbody>
             </table>
+            <tfoot>
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        <a href="{{ path('admin_create_user') }}" 
+                        class="inline-block bg-green-500 mt-10 ml-[600px] hover:bg-green-700 text-white font-bold py-2 px-6 rounded-2xl transition duration-200">
+                            Créer un utilisateur
+                        </a>
+                    </td>
+                </tr>
+            </tfoot>
         </div>
     </main>
 </div>

@@ -12,6 +12,9 @@
                  <div class="flex flex-col">
                     <a class="border p-4 m-2 rounded-lg text-center hover:bg-blue-600 hover:text-white transition-colors cursor-pointer" href="quiz/{{ categorie.id }}/1">{{ categorie.name }}</a>
                 {% if categorie.questions|length < categorie.numberQuestion %}
+                  {% for message in app.flashes('type') %}
+                    <div class="text-red-600 font-semibold">{{ message }}</div>
+                  {% endfor %}
                  {% if app.user %}
                     <a href="{{ path('quiz_add_question', { id: categorie.id }) }}"
                         class="text-sm text-blue-600 underline hover:text-blue-800 block">

@@ -13,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\VarDumper\VarDumper;
 
  class IndexController extends AbstractController
@@ -39,13 +40,24 @@ public function show(
 ): Response {
     $session = $request->getSession();
 
-    $categoryEntity = $categorieRepository->find($category);
+        $categoryEntity = $categorieRepository->find($category);
 
-    if (!$categoryEntity) {
-        throw $this->createNotFoundException('Catégorie non trouvée.');
-    }
+        if (!$categoryEntity) {
+            throw $this->createNotFoundException('Catégorie non trouvée.');
+        }
+        // dd($categoryEntity);
 
-    $questions = $questionRepository->findBy(['categorie' => $categoryEntity]);
+
+        $questions = $questionRepository->findBy(['categorie' => $categoryEntity]);
+        $totalQuestionsPlanned = $categoryEntity->getNumberQuestion();
+
+
+            if (count($questions) < $totalQuestionsPlanned){
+
+                $this->addFlash('type', 'Please complete the quiz first !');
+                return $this->redirectToRoute('index');
+
+            }
 
     if (!isset($questions[$numero - 1])) {
         // derniere question

@@ -4,10 +4,12 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Entity\Categorie;
+use App\Form\AdminUser;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\QuizAttemptRepository;
 use App\Repository\UserRepository;
 use App\Repository\CategorieRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -245,8 +247,44 @@ class AdminController extends AbstractController
     #[Route('/quizz/{id}/delete', name: 'delete_quizz', methods: ['POST'])]
     public function deleteQuizz(EntityManagerInterface $em, Categorie $categorie): Response
     {
+        foreach ($categorie->getQuestions() as $question) {
+            $em->remove($question);
+        }
+
         $em->remove($categorie);
         $em->flush();
+
         return $this->redirectToRoute('admin_quizz');
     }
+
+    #[Route('/users/create', name: 'create_user')]
+    public function createUser(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher): Response
+    {
+        $user = new User();
+        $form = $this->createForm(AdminUser::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $plainPassword = $form->get('plainPassword')->getData();
+            $hashedPassword = $passwordHasher->hashPassword($user, $plainPassword);
+            $user->setPassword($hashedPassword);
+
+            // Déterminer les rôles
+            $isAdmin = $form->get('isAdmin')->getData();
+            $user->setRoles($isAdmin ? ['ROLE_USER', 'ROLE_ADMIN'] : ['ROLE_USER']);
+
+            $user->setIsVerified(true); // Tu peux ajuster selon besoin
+
+            $em->persist($user);
+            $em->flush();
+
+            return $this->redirectToRoute('admin_users');
+        }
+
+        return $this->render('admin/create_user.html.twig', [
+            'form' => $form,
+            'hide_navbar' => true,
+        ]);
+    }
+
 }

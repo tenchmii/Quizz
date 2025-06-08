@@ -53,7 +53,7 @@ public function createQuestions(int $id, CategorieRepository $categorieRepositor
 
     $questionsAlreadyAdded = $categorie->getQuestions()->count();
     $currentQuestionNumber = $questionsAlreadyAdded + 1;
-    $moreToGo = $totalQuestionsPlanned - $currentQuestionNumber;
+    $moreToGo = $totalQuestionsPlanned - $currentQuestionNumber + 1;
 
 
     if ($currentQuestionNumber > $totalQuestionsPlanned && $totalQuestionsPlanned > 0) {
